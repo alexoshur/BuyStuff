@@ -1,0 +1,18 @@
+# BuyStuff Configuration
+# Copy this file to .env and modify as needed
+
+# Logging level (DEBUG, INFO, WARNING, ERROR)
+LOG_LEVEL=INFO
+
+# Chrome browser settings
+# Add any additional Chrome options here if needed
+# CHROME_OPTIONS=--disable-images,--disable-javascript
+
+# Timeout settings (in seconds)
+# DEFAULT_TIMEOUT=10
+# SEARCH_TIMEOUT=15
+# CART_TIMEOUT=20
+
+# Excel settings
+# EXCEL_SHEET_NAME=Products
+
