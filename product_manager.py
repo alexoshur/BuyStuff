@@ -25,8 +25,9 @@ class ProductManager:
             'cart_count': 0
         }
         
-        if not self.browser.start_browser():
-            logger.error("Failed to start browser")
+        # Connect to existing Chrome instance
+        if not self.browser.connect_to_existing_chrome():
+            logger.error("Failed to connect to existing Chrome instance. Please ensure Chrome is running with debug port enabled.")
             return results
         
         try:
@@ -85,16 +86,16 @@ class ProductManager:
         return results
     
     def _navigate_to_product(self, product: Dict[str, Any]) -> bool:
-        """Navigate to product page or store homepage"""
+        """Navigate to product page in a new tab"""
         try:
-            # If product has a direct link, navigate to it
+            # If product has a direct link, open it in a new tab
             if product['link'] and product['link'].startswith('http'):
-                return self.browser.navigate_to_url(product['link'])
+                return self.browser.open_url_in_new_tab(product['link'], product['name'])
             
             # Otherwise, navigate to store homepage based on store name
             store_url = self._get_store_url(product['store'])
             if store_url:
-                return self.browser.navigate_to_url(store_url)
+                return self.browser.open_url_in_new_tab(store_url, product['name'])
             
             logger.warning(f"No valid URL for product: {product['name']}")
             return False
@@ -201,7 +202,7 @@ class ProductManager:
                 else:
                     return max(1, int(amount_ml / 500))  # Assume 500ml bottles
             
-            # Default fallback
+            # Default fallback - treat as pieces if no specific unit
             return max(1, int(amount))
             
         except Exception as e:
@@ -209,8 +210,37 @@ class ProductManager:
             return 1
     
     def _add_product_to_cart(self, product: Dict[str, Any], quantity: int) -> bool:
-        """Add product to cart with estimated quantity"""
+        """Add product to cart with estimated quantity using enhanced RPA methods"""
         try:
+            # First try RPA text-based clicking for better reliability
+            if self.browser.rpa:
+                logger.info(f"Trying RPA text-based clicking for product: {product['name']}")
+                
+                # Try Russian add to cart texts first
+                rpa_texts = [
+                    "Добавить в корзину",  # Russian "Add to cart"
+                    "В корзину",           # Russian short
+                    "Купить",              # Russian "Buy"
+                    "Заказать",            # Russian "Order"
+                    "Добавить",            # Russian "Add"
+                    "Add to Cart",         # English
+                    "Add to Bag",          # English variant
+                    "Add to Basket"        # English variant
+                ]
+                
+                for text in rpa_texts:
+                    logger.info(f"Trying to click text: '{text}'")
+                    success = self.browser.rpa.click_element(text, method="text", timeout=5)
+                    if success:
+                        logger.info(f"Successfully clicked '{text}' using RPA")
+                        time.sleep(2)
+                        return True
+                    else:
+                        logger.warning(f"Failed to click '{text}' using RPA")
+            
+            # Fallback to traditional method
+            logger.info("RPA text clicking failed, trying traditional method...")
+            
             # If we're on a product page, add directly
             if self._is_product_page():
                 # Find the product container (usually the main product area)
@@ -235,6 +265,15 @@ class ProductManager:
             'total_items': len(self.cart_items),
             'items': self.cart_items,
             'total_estimated_cost': self._calculate_estimated_cost()
+        }
+    
+    def get_tab_summary(self) -> Dict[str, Any]:
+        """Get summary of all open tabs"""
+        tabs = self.browser.get_all_tabs()
+        return {
+            'total_tabs': len(tabs),
+            'tabs': tabs,
+            'current_tab': self.browser.current_tab
         }
     
     def _calculate_estimated_cost(self) -> float:

@@ -25,20 +25,15 @@ CART_TIMEOUT = 20
 # Excel settings
 EXCEL_SHEET_NAME = 'Products'  # Default sheet name
 PRODUCT_COLUMNS = {
-    'name': 'Product Name',
-    'link': 'Product Link', 
-    'amount': 'Amount',
-    'unit': 'Unit',  # grams, items, etc.
-    'store': 'Store'  # Store name for identification
+    'name': 'Name of product',
+    'link': 'Link to product in a store', 
+    'amount': 'Required amount/weight'
 }
 
 # Supported stores
 SUPPORTED_STORES = {
-    'amazon': 'Amazon',
-    'walmart': 'Walmart',
-    'target': 'Target',
-    'kroger': 'Kroger',
-    'safeway': 'Safeway'
+    'auchan': 'Auchan',
+
 }
 
 # Logging

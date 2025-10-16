@@ -1,6 +1,6 @@
 # BuyStuff - Automated Cart Collection for Food Online Stores
 
-BuyStuff is an automated application that reads product data from Excel spreadsheets and automatically adds items to your online shopping cart using Chrome browser automation.
+BuyStuff is an automated application that reads product data from Excel spreadsheets and automatically adds items to your online shopping cart using existing Chrome browser instances. **Important: This application requires an existing Chrome browser with debug port enabled - it will not create new browser instances.**
 
 ## Features
 
@@ -24,8 +24,10 @@ BuyStuff is an automated application that reads product data from Excel spreadsh
    pip install -r requirements.txt
    ```
 
-3. **Install Chrome browser** (if not already installed)
-   - Download from: https://www.google.com/chrome/
+3. **Start Chrome with debug port enabled**
+   - **Windows**: Run Chrome with `--remote-debugging-port=9222` flag
+   - **Command**: `chrome.exe --remote-debugging-port=9222 --user-data-dir=C:\temp\chrome_debug`
+   - **Alternative**: Use the provided batch file `start_chrome_debug.bat` (if available)
 
 ## Usage
 
@@ -70,12 +72,13 @@ Your Excel file should contain the following columns:
 ## How It Works
 
 1. **Excel Reading**: The application reads your Excel file and extracts product information
-2. **Browser Launch**: Chrome browser is launched with optimized settings
-3. **Product Navigation**: For each product, the app navigates to the specified URL or store
-4. **Product Search**: If needed, the app searches for the product on the store website
-5. **Quantity Estimation**: The app estimates how many items to buy based on the amount and unit specified
-6. **Cart Addition**: Products are automatically added to the shopping cart
-7. **Results Reporting**: Detailed results are displayed showing successful and failed operations
+2. **Chrome Connection**: The app connects to an existing Chrome browser instance with debug port enabled
+3. **New Tab Creation**: For each product, the app opens a new tab in the existing Chrome browser
+4. **Product Navigation**: The app navigates to the specified URL or store in the new tab
+5. **Product Search**: If needed, the app searches for the product on the store website
+6. **Quantity Estimation**: The app estimates how many items to buy based on the amount and unit specified
+7. **Cart Addition**: Products are automatically added to the shopping cart
+8. **Results Reporting**: Detailed results are displayed showing successful and failed operations
 
 ## Configuration
 
@@ -94,10 +97,14 @@ A sample Excel file (`sample_products.xlsx`) is included with example products t
 
 ### Common Issues
 
-1. **Chrome Driver Issues**: The app automatically downloads the correct Chrome driver version
-2. **Product Not Found**: Check that product names are accurate and stores are supported
-3. **Excel Format Issues**: Ensure your Excel file has the correct column names
-4. **Network Issues**: Check your internet connection and store website availability
+1. **Chrome Connection Issues**: 
+   - Ensure Chrome is running with debug port enabled: `chrome.exe --remote-debugging-port=9222`
+   - Check that no other application is using port 9222
+   - Restart Chrome with debug port if connection fails
+2. **Chrome Driver Issues**: The app automatically downloads the correct Chrome driver version
+3. **Product Not Found**: Check that product names are accurate and stores are supported
+4. **Excel Format Issues**: Ensure your Excel file has the correct column names
+5. **Network Issues**: Check your internet connection and store website availability
 
 ### Logs
 
