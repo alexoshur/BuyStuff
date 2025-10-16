@@ -1,31 +1,19 @@
-[tool.poetry]
-name = "buystuff"
+[project]
+name = "buy-stuff"
 version = "0.1.0"
-description = "Automated Cart Collection for Food Online Stores"
-authors = ["Alex"]
+description = "Browser automation project using Alembic"
+authors = [
+    {name = "Alex"}
+]
 readme = "README.md"
-packages = [{include = "buystuff", from = "."}]
+requires-python = "^3.10"
+dependencies = [
+    "alembic (>=1.17.0,<2.0.0)",
+    "playwright (>=1.55.0,<2.0.0)",
+    "pytest (>=8.4.2,<9.0.0)"
+]
 
-[tool.poetry.dependencies]
-python = "^3.9"
-selenium = "^4.15.2"
-pandas = "^2.1.3"
-openpyxl = "^3.1.2"
-webdriver-manager = "^4.0.1"
-python-dotenv = "^1.0.0"
-beautifulsoup4 = "^4.12.2"
-requests = "^2.31.0"
-# RPA dependencies (optional - install separately if needed)
-# opencv-python = "^4.8.0"
-# pyautogui = "^0.9.50"
-# Pillow = "^10.0.0"
-# numpy = "^1.24.0"
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^7.0.0"
-black = "^23.0.0"
-flake8 = "^6.0.0"
 
 [build-system]
-requires = ["poetry-core"]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
