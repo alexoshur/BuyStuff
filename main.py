@@ -210,7 +210,7 @@ class BuyStuffApp:
 
 def main():
     """Main entry point"""
-    parser = argparse.ArgumentParser(description='BuyStuff - Automated Cart Collection for Food Online Stores (Requires existing Chrome browser with debug port enabled)')
+    parser = argparse.ArgumentParser(description='BuyStuff - Automated Cart Collection for Food Online Stores (Connects to existing Chrome browser and creates new tabs)')
     parser.add_argument('file', help='Path to Excel (.xlsx) or CSV (.csv) file containing product data')
     parser.add_argument('--verbose', '-v', action='store_true', help='Enable verbose logging')
     

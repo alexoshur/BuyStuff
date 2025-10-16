@@ -235,131 +235,42 @@ class BrowserAutomation:
             return False
     
     def open_new_tab(self, product_name: str = None) -> Optional[str]:
-        """Open a new empty tab and return its handle"""
+        """Open a new tab and return its handle (Note: Selenium treats each tab as a separate window handle)"""
         try:
             # Store current tab before opening new one
             original_tab = self.current_tab
             
-            # Method 1: Use Chrome DevTools Protocol to create a new tab
-            try:
-                import requests
-                
-                # Get the debug port from the current driver
-                debug_port = 9222  # Default port
-                
-                # Create new tab using Chrome DevTools Protocol
-                response = requests.post(f"http://127.0.0.1:{debug_port}/json/new", timeout=5)
-                
-                if response.status_code == 200:
-                    tab_info = response.json()
-                    new_tab_id = tab_info.get('id')
-                    
-                    if new_tab_id:
-                        # Wait a moment for the tab to be created
-                        time.sleep(1)
-                        
-                        # Get all window handles to find the new one
-                        all_handles = self.driver.window_handles
-                        
-                        # Find the new tab (should be the last one)
-                        new_tab = None
-                        for handle in all_handles:
-                            if handle not in self.tabs:
-                                new_tab = handle
-                                break
-                        
-                        if new_tab:
-                            # Switch to new tab
-                            self.driver.switch_to.window(new_tab)
-                            self.current_tab = new_tab
-                            
-                            # Store tab info
-                            self.tabs[new_tab] = {
-                                'url': self.driver.current_url,
-                                'title': self.driver.title,
-                                'product': product_name,
-                                'devtools_id': new_tab_id
-                            }
-                            
-                            logger.info(f"Opened new tab using DevTools Protocol for: {product_name or 'Unknown'}")
-                            return new_tab
-                            
-            except Exception as e:
-                logger.debug(f"DevTools Protocol method failed: {str(e)}")
+            # Use window.open to create a new tab (this creates a tab in the same browser window)
+            self.driver.execute_script("window.open('', '_blank');")
+            time.sleep(1)
             
-            # Method 2: Try using Ctrl+T (most reliable for tab creation)
-            try:
-                from selenium.webdriver.common.keys import Keys
-                from selenium.webdriver.common.action_chains import ActionChains
-                
-                # Send Ctrl+T to create new tab
-                ActionChains(self.driver).key_down(Keys.CONTROL).send_keys('t').key_up(Keys.CONTROL).perform()
-                time.sleep(1)
-                
-                # Get all window handles
-                all_handles = self.driver.window_handles
-                
-                # Find the new tab (should be the last one)
-                new_tab = None
-                for handle in all_handles:
-                    if handle not in self.tabs:
-                        new_tab = handle
-                        break
-                
-                if new_tab:
-                    # Switch to new tab
-                    self.driver.switch_to.window(new_tab)
-                    self.current_tab = new_tab
-                    
-                    # Store tab info
-                    self.tabs[new_tab] = {
-                        'url': self.driver.current_url,
-                        'title': self.driver.title,
-                        'product': product_name
-                    }
-                    
-                    logger.info(f"Opened new tab using Ctrl+T for: {product_name or 'Unknown'}")
-                    return new_tab
-                    
-            except Exception as e:
-                logger.debug(f"Ctrl+T method failed: {str(e)}")
+            # Get all window handles
+            all_handles = self.driver.window_handles
             
-            # Method 3: Fallback to window.open with specific parameters
-            try:
-                # Open new tab with specific parameters to ensure it's a tab, not window
-                self.driver.execute_script("window.open('', '_blank', 'noopener,noreferrer');")
-                time.sleep(1)
-                
-                # Get all window handles
-                all_handles = self.driver.window_handles
-                
-                # Find the new tab (should be the last one)
-                new_tab = None
-                for handle in all_handles:
-                    if handle not in self.tabs:
-                        new_tab = handle
-                        break
-                
-                if new_tab:
-                    # Switch to new tab
-                    self.driver.switch_to.window(new_tab)
-                    self.current_tab = new_tab
-                    
-                    # Store tab info
-                    self.tabs[new_tab] = {
-                        'url': self.driver.current_url,
-                        'title': self.driver.title,
-                        'product': product_name
-                    }
-                    
-                    logger.info(f"Opened new tab using window.open for: {product_name or 'Unknown'}")
-                    return new_tab
-                    
-            except Exception as e:
-                logger.debug(f"window.open method failed: {str(e)}")
+            # Find the new tab (should be the last one)
+            new_tab = None
+            for handle in all_handles:
+                if handle not in self.tabs:
+                    new_tab = handle
+                    break
             
-            logger.error("All methods failed to create new tab")
-            return None
+            if not new_tab:
+                logger.error("Failed to create new tab")
+                return None
+            
+            # Switch to new tab
+            self.driver.switch_to.window(new_tab)
+            self.current_tab = new_tab
+            
+            # Store tab info
+            self.tabs[new_tab] = {
+                'url': self.driver.current_url,
+                'title': self.driver.title,
+                'product': product_name
+            }
+            
+            logger.info(f"Opened new tab for: {product_name or 'Unknown'}")
+            return new_tab
             
         except Exception as e:
             logger.error(f"Failed to open new tab: {str(e)}")
